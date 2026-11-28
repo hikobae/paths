@@ -70,3 +70,24 @@ fn non_utf8_path() {
         .success()
         .stdout("/usr/\u{FFFD}/bin\n");
 }
+
+#[cfg(windows)]
+#[test]
+fn invalid_utf16_path() {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+    let v = OsString::from_wide(&[0x2f, 0x75, 0xD800, 0x2f, 0x62]); // "/u<孤立サロゲート>/b"
+    cargo_bin_cmd!(env!("CARGO_PKG_NAME"))
+        .env("PATH", v)
+        .assert()
+        .success()
+        .stdout("/u\u{FFFD}/b\n");
+}
+
+#[cfg(windows)]
+#[test]
+fn quoted_entry_with_semicolon() {
+    run(&["C:\\a;b", "C:\\c"])
+        .success()
+        .stdout("C:\\a;b\nC:\\c\n");
+}
