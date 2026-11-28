@@ -13,6 +13,16 @@ publish = false
 [package.metadata.winresource]
 LegalCopyright = "(C) TAKAHASHI Satoshi 2021-2026"
 
+[profile.release]
+opt-level = "s"
+debug = "full"
+lto = true
+codegen-units = 1
+panic = "abort"
+split-debuginfo = "packed"
+strip = "symbols"
+incremental = true
+
 [dependencies]
 
 [dev-dependencies]
