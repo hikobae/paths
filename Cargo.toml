@@ -1,6 +1,6 @@
 [package]
 name = "paths"
-version = "0.4.0"
+version = "0.5.0"
 description = "A simple command-line utility to display PATH environment variable entries on separate lines."
 authors = ["TAKAHASHI Satoshi <hikobae@gmail.com>"]
 edition = "2024"
