@@ -11,3 +11,6 @@ readme = "README.md"
 publish = false
 
 [dependencies]
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
