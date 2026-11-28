@@ -1,3 +1,4 @@
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::{env, ffi::OsStr};
@@ -21,9 +22,16 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
 
-    let paths = parse_paths(&path_var);
-    for path in paths {
-        println!("{}", path.display());
+    let mut out = io::stdout().lock();
+    for p in parse_paths(&path_var) {
+        if let Err(e) = writeln!(out, "{}", p.display()) {
+            return if e.kind() == io::ErrorKind::BrokenPipe {
+                ExitCode::SUCCESS
+            } else {
+                eprintln!("Error: {e}");
+                ExitCode::FAILURE
+            };
+        }
     }
     ExitCode::SUCCESS
 }
