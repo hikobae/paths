@@ -10,7 +10,13 @@ license = "MIT"
 readme = "README.md"
 publish = false
 
+[package.metadata.winresource]
+LegalCopyright = "(C) TAKAHASHI Satoshi 2021-2026"
+
 [dependencies]
 
 [dev-dependencies]
 assert_cmd = "2.2.2"
+
+[build-dependencies]
+winresource = "0.1.34"
