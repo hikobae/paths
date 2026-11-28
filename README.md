@@ -1,24 +1,20 @@
 # paths
 
-A simple command-line utility to display PATH environment variable entries on separate lines.
+PATH 環境変数のエントリを 1 行ずつ表示する、シンプルなコマンドラインツールである。
 
-## Problem
+## 対応環境
 
-On Windows, the PATH environment variable is displayed with semicolon (`;`) separators, which makes it hard to read:
+Windows (x86_64) 向けである。Linux と macOS でも動作するはずだが CI の対象外であり、動作を保証しない。
+
+## 背景
+
+Windows では PATH 環境変数がセミコロン (`;`) 区切りで 1 行に表示されるため、読みにくい。
 
 ```
 C:\Windows\System32;C:\Program Files\bin;...
 ```
 
-Similarly, on Linux and macOS, the PATH is displayed with colon (`:`) separators:
-
-```
-/usr/bin:/usr/local/bin:/home/user/bin:...
-```
-
-## Solution
-
-The `paths` command displays PATH entries on separate lines, making it much more readable:
+`paths` コマンドは、これを 1 行ずつ表示する。
 
 ```
 C:\Windows\System32
@@ -26,48 +22,64 @@ C:\Program Files\bin
 ...
 ```
 
-## Building
+## 使い方
 
-```bash
-cargo build --release
-```
+引数なしで実行する。
 
-The binary will be generated at `target/release/paths` (or `paths.exe` on Windows).
-
-## Usage
-
-Simply run the `paths` command:
-
-```bash
+```powershell
 paths
 ```
 
-It will display all entries in your PATH environment variable, one per line.
+### 仕様
 
-## Testing
+- 空のエントリ (`;;` や先頭・末尾の `;`) は表示しない。
+- エントリの前後の空白は取り除かず、そのまま表示する。
+- 重複したエントリも、そのまま表示する。
+- 引用符で囲まれたエントリ (`"C:\a;b"`) は、`;` を含んでいても 1 つのエントリとして扱う。
+- 不正な Unicode 列 (対になっていないサロゲートなど) は `U+FFFD` に置き換えて表示する。
+- 出力先が先に閉じられた場合 (例: `paths | Select-Object -First 1`) は、エラーにせず正常終了する。
 
-Run the test suite:
+### 終了コード
 
-```bash
-cargo test
+| コード | 意味 |
+| ------ | ---- |
+| 0 | 正常終了 |
+| 1 | PATH 環境変数が設定されていない、または標準出力への書き込みに失敗した |
+
+## インストール
+
+[Releases](https://github.com/hikobae/paths/releases) から `paths-<タグ>-windows-x86_64.zip` をダウンロードして展開し、`paths.exe` を PATH の通ったフォルダーに置く。
+
+同じ場所の `.sha256` ファイルで、ダウンロードしたファイルを検証できる。次のコマンドで表示されたハッシュ値が、`.sha256` ファイルの内容と一致することを確認する。
+
+```powershell
+(Get-FileHash .\paths-<タグ>-windows-x86_64.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
-## Development
+## ソースからのビルド
 
-The project uses:
-- **Formatting**: `cargo fmt`
-- **Linting**: `cargo clippy`
+Rust 1.85 以上が必要である。
 
-Check formatting and linting:
+```powershell
+cargo build --release
+```
 
-```bash
-cargo fmt --check
-cargo clippy
+実行ファイルは `target\release\paths.exe` に生成される。
+
+`cargo install --path .` で `%USERPROFILE%\.cargo\bin` にインストールすることもできる。
+
+## テスト
+
+```powershell
+cargo test --locked
 ```
 
 ## License
 
-MIT
+This project is licensed under the MIT License.
+
+Third-party dependency licenses are listed in
+[LICENSE-THIRD-PARTY.md](LICENSE-THIRD-PARTY.md).
 
 ## Author
 
