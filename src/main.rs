@@ -1,3 +1,4 @@
+use std::process::ExitCode;
 use std::{env, ffi::OsStr};
 
 /// PATH environment variable を指定の区切り文字で分割して Vec<String> を返す
@@ -14,16 +15,17 @@ fn parse_paths(env_var: &OsStr) -> Vec<String> {
         .collect()
 }
 
-fn main() {
+fn main() -> ExitCode {
     let Some(path_var) = env::var_os("PATH") else {
         eprintln!("Error: PATH environment variable is not set");
-        std::process::exit(1);
+        return ExitCode::FAILURE;
     };
 
     let paths = parse_paths(&path_var);
     for path in paths {
         println!("{}", path);
     }
+    ExitCode::SUCCESS
 }
 
 #[cfg(test)]
