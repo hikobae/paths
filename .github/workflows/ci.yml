@@ -56,7 +56,6 @@ jobs:
 
       - name: Ensure generated file is committed
         run: |
-          git add -N LICENSE-THIRD-PARTY.md
           git diff --exit-code -- LICENSE-THIRD-PARTY.md || {
             echo "::error::LICENSE-THIRD-PARTY.md is out of date. Run: cargo about generate --workspace about.hbs --output-file LICENSE-THIRD-PARTY.md"
             exit 1

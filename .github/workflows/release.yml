@@ -38,8 +38,13 @@ jobs:
         with:
           targets: ${{ env.TARGET }}
 
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+      - name: Verify tag matches Cargo.toml version
+        shell: pwsh
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ($env:GITHUB_REF_NAME -ne $version -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match Cargo.toml version $version"
+          }
 
       - name: Test
         run: cargo test --locked
@@ -69,7 +74,8 @@ jobs:
 
           Compress-Archive -Path $required -DestinationPath $env:ARCHIVE -Force
           $hash = (Get-FileHash $env:ARCHIVE -Algorithm SHA256).Hash.ToLower()
-          "$hash  $env:ARCHIVE" | Out-File "$env:ARCHIVE.sha256" -Encoding ascii
+          $sha256Path = Join-Path $PWD "$env:ARCHIVE.sha256"
+          [System.IO.File]::WriteAllText($sha256Path, "$hash  $env:ARCHIVE`n")
 
       - name: Publish release
         shell: pwsh
