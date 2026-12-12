@@ -5,9 +5,9 @@
     xmlns:ws4="http://schemas.microsoft.com/SMI/2020/WindowsSettings"
     manifestVersion="1.0">
     <asmv3:application>
-        <windowsSettings>
+        <asmv3:windowsSettings>
             <ws4:heapType>SegmentHeap</ws4:heapType>
-        </windowsSettings>
+        </asmv3:windowsSettings>
     </asmv3:application>
     <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
         <application>
